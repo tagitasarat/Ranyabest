@@ -1085,7 +1085,8 @@ async function submitOrder() {
     const fb = getFreebie(item.name, item.qty);
     // หน่วยอิงข้อมูลล่าสุดเสมอ ไม่ใช้ค่าที่ค้างในตะกร้า
     const d = allData.find(x => x.name.trim() === item.name.trim());
-    const unitNow = d ? d.unit : item.unit;
+    // หน่วยในชีตอาจมีเลขแพ็ก เช่น "10 ชุด" แต่ item.qty นับเป็นชิ้นย่อยแล้ว จึงตัดเลขออก กันจัดของผิด
+    const unitNow = ((d ? d.unit : item.unit) || '').replace(/^\d+\s*/, '');
     return `${i+1}. ${item.name} x${item.qty} ${unitNow} = ${line.toLocaleString()} ฿`
       + (fb ? `\n   🎁 ของแถม: ${fb.gift}` : '');
   }).join('\n');
