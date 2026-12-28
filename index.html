@@ -767,7 +767,8 @@ function getEffectivePrice(name, qty) {
   const tiers = getTiers(name);
   if (!tiers) {
     const item = allData.find(d => d.name.trim() === name.trim());
-    return item ? getBasePrice(item) : 0;
+    // ราคาในชีตเป็นราคาทั้งแพ็กตามหน่วย เช่น "10 กล่อง" จึงหารให้เป็นราคาต่อชิ้นเหมือนสินค้าที่มีหลายขั้น
+    return item ? getBasePrice(item) / extractMinQty(item.unit) : 0;
   }
   let best = tiers[0];
   for (const t of tiers) if (qty >= t.minQty) best = t;
