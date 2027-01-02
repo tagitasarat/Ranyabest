@@ -93,6 +93,12 @@ header.app-hdr { background:linear-gradient(135deg,var(--hdr-a),var(--hdr-b)); b
 .pill-special { border-color:#e07a6a; background:linear-gradient(135deg,#ff6b5a,#e04a3a); color:#fff; }
 .pill-special:hover { color:#fff; border-color:#ffb3a8; }
 .pill-special.active { border-color:transparent; background:#c0392b; color:#fff; }
+.pill-new { border-color:#4fae7f; background:linear-gradient(135deg,#3fb07a,#258a5a); color:#fff; }
+.pill-new:hover { color:#fff; border-color:#a5dcc0; }
+.pill-new.active { border-color:transparent; background:#1a6b44; color:#fff; }
+.pill-repriced { border-color:#5b8fd6; background:linear-gradient(135deg,#4f8fe0,#2f6abf); color:#fff; }
+.pill-repriced:hover { color:#fff; border-color:#b3cdf0; }
+.pill-repriced.active { border-color:transparent; background:#1e4d9b; color:#fff; }
 .pill-promo { border-color:#e07a6a; background:linear-gradient(135deg,#ff6b5a,#e04a3a); color:#fff; font-weight:700; animation:promoPulse 1.5s ease-in-out infinite; }
 .pill-promo:hover { color:#fff; border-color:#ffb3a8; }
 .pill-promo.active { background:#c0392b; border-color:#ffb3a8; }
@@ -670,7 +676,7 @@ const CAT_STYLE = {
   'MaxxLife':['#e8f0ff','#1a3a8f'], 'Mega':['#ffe8f5','#8f1a5a'], 'Biopharm':['#e8fdfd','#157a7a'],
   'Siam':['#f4e8fd','#6515a0'], 'ยาฆ่าเชื้อ':['#fdf4e8','#a06515'], 'ยาใช้ภายนอก':['#fde8e8','#a01515'],
   'ยาหยอดตา':['#e8fdf0','#157a55'], 'น้ำตาเทียม':['#e8fdf0','#157a55'], 'ฮอร์โมน':['#e8fdfd','#157a7a'],
-  'ราคาพิเศษ':['#ffe5e5','#c0392b'], 'ยาคุมกำเนิด':['#fde8f4','#9c1565'], 'สมุนไพร':['#e8fde8','#156515'],
+  'ราคาพิเศษ':['#ffe5e5','#c0392b'], 'ยาเข้าใหม่':['#e3f7ec','#1a6b44'], 'ยาปรับราคา':['#e6effc','#1e4d9b'], 'ยาคุมกำเนิด':['#fde8f4','#9c1565'], 'สมุนไพร':['#e8fde8','#156515'],
   'ยาเบาหวาน ':['#ebf3ff','#1e4d9b'], 'อื่นๆ':['#f2efe9','#5a5248']
 };
 // ป้ายหมวดกดได้ = กรองหมวดนั้นทันที (ฟีเจอร์เดิมก่อน redesign)
@@ -1422,26 +1428,28 @@ function openNamePopupFromEl(el) {
 }
 
 // ── CATEGORY PILLS ──
+// หมวดที่อยู่หน้าสุดเสมอ ตามลำดับนี้ : class ของปุ่ม
+const TOP_CATS = { 'ราคาพิเศษ': 'pill-special', 'ยาเข้าใหม่': 'pill-new', 'ยาปรับราคา': 'pill-repriced' };
 function buildCatPills() {
   const catSet = new Set();
   allData.forEach(d => {
     if (isOutOfStock(d)) return;
     d.category.split(',').map(c => c.trim()).filter(Boolean).forEach(c => catSet.add(c));
   });
-  // เรียง: ราคาพิเศษบนสุด → แท็บโปร 🔥 → ทุกหมวด → ที่เหลือตามตัวอักษร
-  const rest = Array.from(catSet).filter(c => c !== 'ราคาพิเศษ').sort((a, b) => a.localeCompare(b, 'th'));
+  // เรียง: ราคาพิเศษ → ยาเข้าใหม่ → ยาปรับราคา → แท็บโปร 🔥 → ทุกหมวด → ที่เหลือตามตัวอักษร
+  const rest = Array.from(catSet).filter(c => !TOP_CATS[c]).sort((a, b) => a.localeCompare(b, 'th'));
   const promoNames = getActivePromoNames();
 
   const pillsEl = document.getElementById('catPills');
   pillsEl.innerHTML = '';
 
-  if (catSet.has('ราคาพิเศษ')) {
+  Object.keys(TOP_CATS).filter(c => catSet.has(c)).forEach(c => {
     const btn = document.createElement('button');
-    btn.className = 'pill pill-special';
-    btn.textContent = 'ราคาพิเศษ';
-    btn.onclick = () => setActiveCat('ราคาพิเศษ');
+    btn.className = 'pill ' + TOP_CATS[c];
+    btn.textContent = c;
+    btn.onclick = () => setActiveCat(c);
     pillsEl.appendChild(btn);
-  }
+  });
 
   promoNames.forEach(pn => {
     const btn = document.createElement('button');
@@ -1455,7 +1463,7 @@ function buildCatPills() {
   ['ทุกหมวด', ...rest].forEach(c => {
     const btn = document.createElement('button');
     const isAll = c === 'ทุกหมวด';
-    btn.className = 'pill' + (c === 'ราคาพิเศษ' ? ' pill-special' : '');
+    btn.className = 'pill';
     if (isAll && !activeCat) btn.classList.add('active');
     btn.textContent = c;
     btn.onclick = () => setActiveCat(isAll ? '' : c);
